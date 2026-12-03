@@ -1,6 +1,6 @@
-import axios from 'axios'
 import { describe, expect, test, vi } from 'vitest'
 import { contests, rawContests, submission } from '../test/fixtures'
+import { jsonResponse, mockFetch } from '../test/mockFetch'
 import type { ContestTypeFilter } from '../types'
 import { applyFilter, getContestList, toContest } from './ContestData'
 
@@ -39,14 +39,16 @@ describe('toContest', () => {
 
 describe('getContestList', () => {
   test('contests.json を取得して変換する', async () => {
-    const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: rawContests })
+    const fetchMock = mockFetch(() => jsonResponse(rawContests))
 
     await expect(getContestList()).resolves.toEqual(contests)
-    expect(get).toHaveBeenCalledWith('/data/contests.json', expect.anything())
+    expect(fetchMock).toHaveBeenCalledWith('/data/contests.json', {
+      signal: expect.any(AbortSignal),
+    })
   })
 
   test('取得に失敗したら null', async () => {
-    vi.spyOn(axios, 'get').mockRejectedValue(new Error('network'))
+    mockFetch(() => new Response('error', { status: 500 }))
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     await expect(getContestList()).resolves.toBeNull()

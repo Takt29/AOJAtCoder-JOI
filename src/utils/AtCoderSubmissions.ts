@@ -1,6 +1,6 @@
-import axios from 'axios'
 import { openDB, type DBSchema } from 'idb'
 import type { AtCoderSubmission } from '../types'
+import { fetchJson } from './fetchJson'
 
 const API_URL = 'https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions'
 const STORE_NAME = 'submissions'
@@ -29,18 +29,14 @@ const sortByEpochSecond = (submissions: AtCoderSubmission[]): void => {
 export const fetchAtCoderSubmissions = async (
   id: string,
   fromSecond: number,
-): Promise<AtCoderSubmission[]> => {
-  const res = await axios.get<AtCoderSubmission[]>(API_URL, {
-    responseType: 'json',
+): Promise<AtCoderSubmission[]> =>
+  fetchJson<AtCoderSubmission[]>(API_URL, {
     timeout: 5000,
     params: {
       user: id,
       from_second: fromSecond,
     },
   })
-
-  return res.data
-}
 
 export const fetchAllAtCoderSubmissions = async (
   id: string,

@@ -1,6 +1,6 @@
-import axios from 'axios'
 import { describe, expect, test, vi } from 'vitest'
 import { findTask, rawTasks, tasks } from '../test/fixtures'
+import { jsonResponse, mockFetch } from '../test/mockFetch'
 import type { TaskFilter } from '../types'
 import { applyFilter, getTaskList, toTask } from './TaskData'
 
@@ -59,14 +59,23 @@ describe('toTask', () => {
 
 describe('getTaskList', () => {
   test('tasks.json を取得して変換する', async () => {
-    const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: rawTasks })
+    const fetchMock = mockFetch(() => jsonResponse(rawTasks))
 
     await expect(getTaskList()).resolves.toEqual(tasks)
-    expect(get).toHaveBeenCalledWith('/data/tasks.json', expect.anything())
+    expect(fetchMock).toHaveBeenCalledWith('/data/tasks.json', {
+      signal: expect.any(AbortSignal),
+    })
   })
 
-  test('取得に失敗したら null', async () => {
-    vi.spyOn(axios, 'get').mockRejectedValue(new Error('network'))
+  test('通信に失敗したら null', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('network'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await expect(getTaskList()).resolves.toBeNull()
+  })
+
+  test('エラーレスポンスなら null', async () => {
+    mockFetch(() => new Response('not found', { status: 404 }))
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     await expect(getTaskList()).resolves.toBeNull()

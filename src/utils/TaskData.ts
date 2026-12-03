@@ -1,5 +1,5 @@
-import axios from 'axios'
 import type { RawTask, Task, TaskFilter } from '../types'
+import { fetchJson } from './fetchJson'
 
 const TASKTYPES = {
   BATCH: 'Batch',
@@ -31,19 +31,17 @@ const toTask = (task: RawTask): Task => ({
 })
 
 const getTaskList = async (): Promise<Task[] | null> => {
-  const res = await axios
-    .get<RawTask[]>(`${import.meta.env.BASE_URL}data/tasks.json`, {
-      responseType: 'json',
-      timeout: 5000,
-    })
-    .catch((e: unknown) => {
-      console.error(e)
-      return null
-    })
+  const data = await fetchJson<RawTask[]>(
+    `${import.meta.env.BASE_URL}data/tasks.json`,
+    { timeout: 5000 },
+  ).catch((e: unknown) => {
+    console.error(e)
+    return null
+  })
 
-  if (!res) return null
+  if (!data) return null
 
-  return res.data.map(toTask)
+  return data.map(toTask)
 }
 
 /** 出典(例: "07本選3")の先頭2桁から年度を求める */

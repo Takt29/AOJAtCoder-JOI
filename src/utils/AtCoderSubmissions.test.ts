@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
-import axios from 'axios'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { jsonResponse, mockFetch, requestedUrls } from '../test/mockFetch'
 import type { AtCoderSubmission } from '../types'
 import {
   fetchAllAtCoderSubmissions,
@@ -28,21 +28,15 @@ const submission = (
 
 /** API のページを順に返すモック */
 const mockPages = (...pages: AtCoderSubmission[][]) => {
-  const get = vi.spyOn(axios, 'get')
-  for (const page of pages) {
-    get.mockResolvedValueOnce({ data: page })
-  }
-  get.mockResolvedValue({ data: [] })
-  return get
+  const remaining = [...pages]
+  return mockFetch(() => jsonResponse(remaining.shift() ?? []))
 }
 
-const requestParams = (get: ReturnType<typeof mockPages>) =>
-  get.mock.calls.map(
-    ([, config]) => config?.params as { user: string; from_second: number },
-  )
+const requestParams = (fetchMock: ReturnType<typeof mockPages>) =>
+  requestedUrls(fetchMock).map((url) => url.searchParams)
 
-const fromSeconds = (get: ReturnType<typeof mockPages>) =>
-  requestParams(get).map((params) => params.from_second)
+const fromSeconds = (fetchMock: ReturnType<typeof mockPages>) =>
+  requestParams(fetchMock).map((params) => Number(params.get('from_second')))
 
 /** フェイクタイマーにする前の setTimeout (IndexedDB の処理を進めるのに使う) */
 const realSetTimeout = globalThis.setTimeout
@@ -74,7 +68,7 @@ afterEach(() => {
 
 describe('fetchAllAtCoderSubmissions', () => {
   test('空のページが返るまで続きを取得する', async () => {
-    const get = mockPages(
+    const fetchMock = mockPages(
       [submission(2, 200), submission(1, 100)],
       [submission(3, 300)],
     )
@@ -82,8 +76,8 @@ describe('fetchAllAtCoderSubmissions', () => {
     const result = await settle(fetchAllAtCoderSubmissions('alice', 50))
 
     expect(result.map((s) => s.id)).toEqual([1, 2, 3])
-    expect(fromSeconds(get)).toEqual([50, 201, 301])
-    expect(requestParams(get)[0].user).toBe('alice')
+    expect(fromSeconds(fetchMock)).toEqual([50, 201, 301])
+    expect(requestParams(fetchMock)[0].get('user')).toBe('alice')
   })
 })
 
@@ -105,12 +99,12 @@ describe('IndexedDB キャッシュ', () => {
 describe('fetchAllAtCoderSubmissionsUsingCache', () => {
   test('キャッシュが無ければ最初から取得してキャッシュする', async () => {
     const user = newUser()
-    const get = mockPages([submission(1, 1_000_000)])
+    const fetchMock = mockPages([submission(1, 1_000_000)])
 
     const result = await settle(fetchAllAtCoderSubmissionsUsingCache(user))
 
     expect(result.map((s) => s.id)).toEqual([1])
-    expect(fromSeconds(get)[0]).toBe(0)
+    expect(fromSeconds(fetchMock)[0]).toBe(0)
     await vi.waitFor(async () => {
       expect(await getAtCoderSubmissionsFromCache(user)).toHaveLength(1)
     })
@@ -122,14 +116,14 @@ describe('fetchAllAtCoderSubmissionsUsingCache', () => {
       submission(1, 1_000_000),
       submission(2, 2_000_000, 0),
     ])
-    const get = mockPages([
+    const fetchMock = mockPages([
       submission(2, 2_000_000, 100),
       submission(3, 2_100_000),
     ])
 
     const result = await settle(fetchAllAtCoderSubmissionsUsingCache(user))
 
-    expect(fromSeconds(get)[0]).toBe(2_000_000 - 60 * 60 * 24)
+    expect(fromSeconds(fetchMock)[0]).toBe(2_000_000 - 60 * 60 * 24)
     expect(result.map((s) => [s.id, s.point])).toEqual([
       [1, 100],
       [2, 100],

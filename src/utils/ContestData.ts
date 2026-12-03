@@ -1,5 +1,5 @@
-import axios from 'axios'
 import type { Contest, HistoryInput, RawContest, Submission } from '../types'
+import { fetchJson } from './fetchJson'
 
 const toContest = (contest: RawContest): Contest => ({
   id: contest.id,
@@ -8,19 +8,17 @@ const toContest = (contest: RawContest): Contest => ({
 })
 
 const getContestList = async (): Promise<Contest[] | null> => {
-  const res = await axios
-    .get<RawContest[]>(`${import.meta.env.BASE_URL}data/contests.json`, {
-      responseType: 'json',
-      timeout: 5000,
-    })
-    .catch((e: unknown) => {
-      console.error(e)
-      return null
-    })
+  const data = await fetchJson<RawContest[]>(
+    `${import.meta.env.BASE_URL}data/contests.json`,
+    { timeout: 5000 },
+  ).catch((e: unknown) => {
+    console.error(e)
+    return null
+  })
 
-  if (!res) return null
+  if (!data) return null
 
-  return res.data.map(toContest)
+  return data.map(toContest)
 }
 
 /**

@@ -1,6 +1,6 @@
-import axios from 'axios'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { tasks } from '../test/fixtures'
+import { jsonResponse, mockFetch, requestedUrls } from '../test/mockFetch'
 import type { AojSolution, AtCoderSubmission } from '../types'
 import { fetchAllAtCoderSubmissionsUsingCache } from './AtCoderSubmissions'
 import { getSubmissions } from './SolvedTaskData'
@@ -45,14 +45,14 @@ beforeEach(() => {
 
 describe('getSubmissions', () => {
   test('アカウントが無ければ何も取得しない', async () => {
-    const get = vi.spyOn(axios, 'get')
+    const fetchMock = mockFetch(() => jsonResponse([]))
 
     await expect(getSubmissions(tasks)).resolves.toEqual({
       success: { aoj: true, atcoder: true },
       res: [],
     })
     expect(fetchAtCoder).not.toHaveBeenCalled()
-    expect(get).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   test('AtCoder の提出を問題に対応付ける', async () => {
@@ -93,16 +93,15 @@ describe('getSubmissions', () => {
   })
 
   test('AOJ の提出を問題に対応付ける', async () => {
-    const get = vi.spyOn(axios, 'get').mockResolvedValue({
-      data: [aojSolution('0500', 1234), aojSolution('9999', 5678)],
-    })
+    const fetchMock = mockFetch(() =>
+      jsonResponse([aojSolution('0500', 1234), aojSolution('9999', 5678)]),
+    )
 
     const { success, res } = await getSubmissions(tasks, { aoj: 'alice' })
 
-    expect(get).toHaveBeenCalledWith(
-      'https://judgeapi.u-aizu.ac.jp/solutions/users/alice',
-      expect.objectContaining({ params: { size: 9999 } }),
-    )
+    expect(requestedUrls(fetchMock).map(String)).toEqual([
+      'https://judgeapi.u-aizu.ac.jp/solutions/users/alice?size=9999',
+    ])
     expect(success).toEqual({ aoj: true, atcoder: true })
     expect(res).toEqual([
       { id: '072101', isPerfectScore: true, score: 1, timestamp: 1234 },
@@ -112,7 +111,7 @@ describe('getSubmissions', () => {
   test('取得に失敗したら success が false', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     fetchAtCoder.mockRejectedValue(new Error('atcoder'))
-    vi.spyOn(axios, 'get').mockRejectedValue(new Error('aoj'))
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('aoj'))
 
     await expect(
       getSubmissions(tasks, { atcoder: 'alice', aoj: 'alice' }),

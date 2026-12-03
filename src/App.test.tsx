@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
-import axios from 'axios'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 import { rawContests, rawTasks } from './test/fixtures'
+import { jsonResponse, mockFetch } from './test/mockFetch'
 import type { AtCoderSubmission } from './types'
 import { fetchAllAtCoderSubmissionsUsingCache } from './utils/AtCoderSubmissions'
 
@@ -28,9 +28,9 @@ const atcoderSubmission = (
 })
 
 beforeEach(() => {
-  vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
-    if (url === '/data/tasks.json') return { data: rawTasks }
-    if (url === '/data/contests.json') return { data: rawContests }
+  mockFetch((url) => {
+    if (url.pathname === '/data/tasks.json') return jsonResponse(rawTasks)
+    if (url.pathname === '/data/contests.json') return jsonResponse(rawContests)
     throw new Error(`unexpected request: ${url}`)
   })
   vi.mocked(fetchAllAtCoderSubmissionsUsingCache).mockResolvedValue([

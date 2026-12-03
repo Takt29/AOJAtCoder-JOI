@@ -1,6 +1,6 @@
-import axios from 'axios'
 import type { Account, AojSolution, Submission, Task } from '../types'
 import { fetchAllAtCoderSubmissionsUsingCache } from './AtCoderSubmissions'
+import { fetchJson } from './fetchJson'
 
 interface SubmissionsResult {
   success: boolean
@@ -81,24 +81,24 @@ const getAOJSubmissions = async (
 ): Promise<SubmissionsResult> => {
   if (!id) return { success: true, list: [] }
 
-  const res = await axios
-    .get<AojSolution[]>(`https://judgeapi.u-aizu.ac.jp/solutions/users/${id}`, {
-      responseType: 'json',
+  const solutions = await fetchJson<AojSolution[]>(
+    `https://judgeapi.u-aizu.ac.jp/solutions/users/${encodeURIComponent(id)}`,
+    {
       timeout: 3000,
       params: {
         size: 9999,
       },
-    })
-    .catch((e: unknown) => {
-      console.error(e)
-      return null
-    })
+    },
+  ).catch((e: unknown) => {
+    console.error(e)
+    return null
+  })
 
-  if (!res) return { success: false, list: [] }
+  if (!solutions) return { success: false, list: [] }
 
   const dict = getAOJProblemIdDict(tasks)
 
-  const list = res.data.flatMap((item): Submission[] => {
+  const list = solutions.flatMap((item): Submission[] => {
     const task = dict[item.problemId]
     if (!task) return []
 
