@@ -10,7 +10,8 @@ interface Props {
 
 const LevelOptions = () => (
   <>
-    <option value=''>指定なし</option>
+    {/* 空欄は指定なし(年度の終了年度と同じ表示) */}
+    <option value=''></option>
     {LEVELS.map((level) => (
       <option key={level} value={level}>
         {level}
