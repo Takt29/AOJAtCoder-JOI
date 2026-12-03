@@ -6541,5 +6541,185 @@
     "atcoder_id": "joig2026final_k",
     "aoj_id": "",
     "tasktype": "Batch"
+  },
+  {
+    "level": "1",
+    "name": "ノート",
+    "source": "27一次予選1-1",
+    "problem_id": "271101",
+    "atcoder_contest": "joi2027yo1a",
+    "atcoder_id": "joi2027_yo1a_a",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "2",
+    "name": "最小除外値",
+    "source": "27一次予選1-2",
+    "problem_id": "271102",
+    "atcoder_contest": "joi2027yo1a",
+    "atcoder_id": "joi2027_yo1a_b",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "4",
+    "name": "スポーツ大会",
+    "source": "27一次予選1-3",
+    "problem_id": "271103",
+    "atcoder_contest": "joi2027yo1a",
+    "atcoder_id": "joi2027_yo1a_c",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "3",
+    "name": "倍数ペア",
+    "source": "27一次予選1-4",
+    "problem_id": "271104",
+    "atcoder_contest": "joi2027yo1a",
+    "atcoder_id": "joi2027_yo1a_d",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "4",
+    "name": "JOIブロック",
+    "source": "27一次予選1-5",
+    "problem_id": "271105",
+    "atcoder_contest": "joi2027yo1a",
+    "atcoder_id": "joi2027_yo1a_e",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "5",
+    "name": "お菓子配り",
+    "source": "27一次予選1-6",
+    "problem_id": "271106",
+    "atcoder_contest": "joi2027yo1a",
+    "atcoder_id": "joi2027_yo1a_f",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "1",
+    "name": "かるた",
+    "source": "27一次予選2-1",
+    "problem_id": "271201",
+    "atcoder_contest": "joi2027yo1b",
+    "atcoder_id": "joi2027_yo1b_a",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "1",
+    "name": "けんけんぱ",
+    "source": "27一次予選2-2",
+    "problem_id": "271202",
+    "atcoder_contest": "joi2027yo1b",
+    "atcoder_id": "joi2027_yo1b_b",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "2",
+    "name": "ジェットコースター",
+    "source": "27一次予選2-3",
+    "problem_id": "271203",
+    "atcoder_contest": "joi2027yo1b",
+    "atcoder_id": "joi2027_yo1b_c",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "4",
+    "name": "ペア",
+    "source": "27一次予選2-4",
+    "problem_id": "271204",
+    "atcoder_contest": "joi2027yo1b",
+    "atcoder_id": "joi2027_yo1b_d",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "4",
+    "name": "文字列を探せ",
+    "source": "27一次予選2-5",
+    "problem_id": "271205",
+    "atcoder_contest": "joi2027yo1b",
+    "atcoder_id": "joi2027_yo1b_e",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "5",
+    "name": "ペア 2",
+    "source": "27一次予選2-6",
+    "problem_id": "271206",
+    "atcoder_contest": "joi2027yo1b",
+    "atcoder_id": "joi2027_yo1b_f",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "3",
+    "name": "正三角形",
+    "source": "27二次予選1",
+    "problem_id": "272101",
+    "atcoder_contest": "joi2027yo2",
+    "atcoder_id": "joi2027_yo2_a",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "6",
+    "name": "お土産配布計画",
+    "source": "27二次予選2",
+    "problem_id": "272102",
+    "atcoder_contest": "joi2027yo2",
+    "atcoder_id": "joi2027_yo2_b",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "6",
+    "name": "鉄道旅行 5",
+    "source": "27二次予選3",
+    "problem_id": "272103",
+    "atcoder_contest": "joi2027yo2",
+    "atcoder_id": "joi2027_yo2_c",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "7",
+    "name": "慎重な怪盗",
+    "source": "27二次予選4",
+    "problem_id": "272104",
+    "atcoder_contest": "joi2027yo2",
+    "atcoder_id": "joi2027_yo2_d",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "8",
+    "name": "家庭菜園の展覧会",
+    "source": "27二次予選5",
+    "problem_id": "272105",
+    "atcoder_contest": "joi2027yo2",
+    "atcoder_id": "joi2027_yo2_e",
+    "aoj_id": "",
+    "tasktype": "Batch"
+  },
+  {
+    "level": "10",
+    "name": "魚 4",
+    "source": "27二次予選6",
+    "problem_id": "272106",
+    "atcoder_contest": "joi2027yo2",
+    "atcoder_id": "joi2027_yo2_f",
+    "aoj_id": "",
+    "tasktype": "Batch"
   }
 ]
