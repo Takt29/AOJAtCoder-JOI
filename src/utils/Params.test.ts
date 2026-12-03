@@ -49,6 +49,28 @@ describe('parseParams', () => {
     expect(res?.myAccount).toEqual({ atcoder: 'true', aoj: '12345' })
   })
 
+  test('boolean は大文字小文字を区別せず、true / false 以外はデフォルト値', () => {
+    const res = parseParams('?batch=FALSE&open=True&final=yes&prelim1')
+    expect(res?.taskType.batch).toBe(false)
+    expect(res?.contestType.open).toBe(true)
+    expect(res?.contestType.final).toBe(DEFAULT_PARAMS.contestType.final)
+    expect(res?.contestType.prelim1).toBe(DEFAULT_PARAMS.contestType.prelim1)
+  })
+
+  test('+ と %20 は空白として、%XX はデコードして読む', () => {
+    expect(parseParams('?atcoder_id=a+b&aoj_id=c%20d%26e')?.myAccount).toEqual({
+      atcoder: 'a b',
+      aoj: 'c d&e',
+    })
+  })
+
+  test('同じキーが複数あれば最初の値を使う', () => {
+    expect(parseParams('?atcoder_id=alice&atcoder_id=bob')?.myAccount).toEqual({
+      atcoder: 'alice',
+      aoj: '',
+    })
+  })
+
   test('hideNotExistTask を復元できる', () => {
     expect(parseParams('?hideNotExistTask=true')?.hideFilter).toEqual({
       ...DEFAULT_PARAMS.hideFilter,
@@ -63,6 +85,22 @@ describe('createParams', () => {
     expect(query).toContain('atcoder_id=alice')
     expect(query).toContain('rival_atcoder_id=bob')
     expect(query).not.toContain('rival_aoj_id')
+  })
+
+  test('キーを辞書順に並べる(既存の URL と同じ形式)', () => {
+    expect(createParams(DEFAULT_PARAMS)).toBe(
+      'batch=true&begin=2007&communication=true&end=latest&final=true&hideACTask=false&hideLevel=false&hideNotExistTask=false&joig=true&joigSpring=true&open=false&outputOnly=false&prelim1=true&prelim2=true&springCamp=true',
+    )
+  })
+
+  test('記号を含む ID をエンコードし、parseParams で元に戻せる', () => {
+    const withSymbols = {
+      ...params,
+      myAccount: { atcoder: 'a&b=c', aoj: '日本語 ?#' },
+    }
+    const query = createParams(withSymbols)
+    expect(query).toContain('atcoder_id=a%26b%3Dc')
+    expect(parseParams(query)).toEqual(withSymbols)
   })
 
   test('parseParams で元に戻せる', () => {

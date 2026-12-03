@@ -1,4 +1,3 @@
-import qs from 'query-string'
 import type {
   Account,
   ContestTypeFilter,
@@ -50,57 +49,42 @@ const DEFAULT_PARAMS: Params = {
   },
 }
 
-const STRING_KEYS = [
-  'atcoder_id',
-  'aoj_id',
-  'rival_atcoder_id',
-  'rival_aoj_id',
-  'begin',
-  'end',
-] as const
+/** クエリ文字列のうち文字列として読むキー */
+type StringKey =
+  | 'atcoder_id'
+  | 'aoj_id'
+  | 'rival_atcoder_id'
+  | 'rival_aoj_id'
+  | 'begin'
+  | 'end'
 
-const BOOLEAN_KEYS = [
-  'batch',
-  'communication',
-  'outputOnly',
-  'hideACTask',
-  'hideNotExistTask',
-  'hideLevel',
-  'prelim1',
-  'prelim2',
-  'final',
-  'springCamp',
-  'joig',
-  'joigSpring',
-  'open',
-] as const
+/** クエリ文字列のうち真偽値として読むキー */
+type BooleanKey =
+  | keyof Params['taskType']
+  | keyof Params['hideFilter']
+  | keyof Params['contestType']
 
 /**
  * URL のクエリ文字列を検索条件に変換する。
  * クエリが空の場合は null を返す。
  */
 const parseParams = (search = ''): Params | null => {
-  const params = qs.parse(search, {
-    types: {
-      ...Object.fromEntries(STRING_KEYS.map((key) => [key, 'string'])),
-      ...Object.fromEntries(BOOLEAN_KEYS.map((key) => [key, 'boolean'])),
-    },
-  })
+  const query = new URLSearchParams(search)
 
-  if (Object.keys(params).length === 0) {
+  if (Array.from(query.keys()).length === 0) {
     return null
   }
 
-  const str = (key: (typeof STRING_KEYS)[number], fallback: string): string => {
-    const value = params[key]
-    return typeof value === 'string' ? value : fallback
-  }
-  const bool = (
-    key: (typeof BOOLEAN_KEYS)[number],
-    fallback: boolean,
-  ): boolean => {
-    const value = params[key]
-    return typeof value === 'boolean' ? value : fallback
+  /** 値が無ければ fallback */
+  const str = (key: StringKey, fallback: string): string =>
+    query.get(key) ?? fallback
+
+  /** "true" / "false" (大文字小文字は区別しない) 以外は fallback */
+  const bool = (key: BooleanKey, fallback: boolean): boolean => {
+    const value = query.get(key)?.toLowerCase()
+    if (value === 'true') return true
+    if (value === 'false') return false
+    return fallback
   }
 
   const d = DEFAULT_PARAMS
@@ -140,7 +124,7 @@ const parseParams = (search = ''): Params | null => {
   }
 }
 
-/** 検索条件を URL のクエリ文字列に変換する */
+/** 検索条件を URL のクエリ文字列(先頭の ? は含まない)に変換する。キーは辞書順に並べる */
 const createParams = ({
   myAccount,
   rivalAccount,
@@ -161,13 +145,19 @@ const createParams = ({
     if (rivalAccount.aoj) params.rival_aoj_id = rivalAccount.aoj
   }
 
-  return qs.stringify({
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries({
     ...params,
     ...taskType,
     ...hideFilter,
     ...contestType,
     ...year,
-  })
+  })) {
+    query.set(key, String(value))
+  }
+  query.sort()
+
+  return query.toString()
 }
 
 export { DEFAULT_PARAMS, parseParams, createParams }
