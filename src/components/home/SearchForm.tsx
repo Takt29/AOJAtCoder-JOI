@@ -11,6 +11,7 @@ import AccountForm from '../common/form/AccountForm'
 import ContestTypeForm from '../common/form/ContestTypeForm'
 import FilterForm from '../common/form/FilterForm'
 import FormButton from '../common/form/FormButton'
+import LevelForm from '../common/form/LevelForm'
 import TaskTypeForm from '../common/form/TaskTypeForm'
 import YearForm from '../common/form/YearForm'
 
@@ -73,6 +74,7 @@ const SearchForm = ({ onSubmit, busy }: Props) => {
         onUpdate={(v) => update('contestType', v)}
       />
       <YearForm value={params.year} onUpdate={(v) => update('year', v)} />
+      <LevelForm value={params.level} onUpdate={(v) => update('level', v)} />
 
       <FormButton variant='info' busy={busy} onClick={() => submit()}>
         表示

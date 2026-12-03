@@ -142,4 +142,33 @@ describe('applyFilter', () => {
     expect(ids({ hideFilter })).not.toContain('093102')
     expect(ids({ hideFilter })).toHaveLength(tasks.length - 1)
   })
+
+  test('難易度が指定なしなら難易度未設定(?)の問題も含めてすべて返す', () => {
+    expect(ids({ level: { min: '', max: '' } })).toHaveLength(tasks.length)
+  })
+
+  test('難易度の下限で絞り込み、難易度未設定(?)の問題は除く', () => {
+    expect(ids({ level: { min: '8', max: '' } })).toEqual([
+      '211101',
+      '245102',
+      '134901',
+      '244203',
+    ])
+  })
+
+  test('難易度の上限で絞り込み、難易度未設定(?)の問題は除く', () => {
+    expect(ids({ level: { min: '', max: '3' } })).toEqual([
+      '072101',
+      '093102',
+      '215103',
+    ])
+  })
+
+  test('難易度の上限と下限で絞り込む(境界を含む)', () => {
+    expect(ids({ level: { min: '3', max: '8' } })).toEqual([
+      '083103',
+      '093102',
+      '245102',
+    ])
+  })
 })

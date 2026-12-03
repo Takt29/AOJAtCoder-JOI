@@ -68,6 +68,28 @@ describe('SearchForm', () => {
     expect(parseParams(currentSearch())).toEqual(input)
   })
 
+  test('難易度の範囲を選んで検索し、URL に保存する', async () => {
+    const { onSubmit, user } = renderForm()
+
+    expect(screen.getByLabelText('難易度の下限')).toHaveValue('')
+    expect(screen.getByLabelText('難易度の上限')).toHaveValue('')
+
+    await user.selectOptions(screen.getByLabelText('難易度の下限'), '4')
+    await user.click(screen.getByRole('button', { name: '表示' }))
+
+    const input = onSubmit.mock.calls[1][0]
+    expect(input.level).toEqual({ min: '4', max: '' })
+    expect(currentSearch()).toContain('minLevel=4')
+    expect(currentSearch()).not.toContain('maxLevel')
+  })
+
+  test('クエリの難易度の範囲をフォームに反映する', () => {
+    renderForm('/?minLevel=2&maxLevel=9')
+
+    expect(screen.getByLabelText('難易度の下限')).toHaveValue('2')
+    expect(screen.getByLabelText('難易度の上限')).toHaveValue('9')
+  })
+
   test('ID の入力欄で Enter を押すと検索する', async () => {
     const { onSubmit, user } = renderForm()
 

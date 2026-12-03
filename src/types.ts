@@ -115,11 +115,21 @@ export interface YearRange {
   end: string
 }
 
+/**
+ * 難易度の範囲 ("1"〜"12")。空文字は指定なし。
+ * 少なくとも一方を指定すると、難易度未設定(?)の問題は含めない。
+ */
+export interface LevelRange {
+  min: string
+  max: string
+}
+
 export interface TaskFilter {
   taskType?: TaskTypeFilter
   hideFilter?: HideFilter
   contestType?: ContestTypeFilter
   year?: YearRange
+  level?: LevelRange
 }
 
 /** トップページ(難易度表)の検索条件 */

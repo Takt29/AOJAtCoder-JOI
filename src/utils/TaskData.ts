@@ -1,4 +1,4 @@
-import type { RawTask, Task, TaskFilter } from '../types'
+import type { LevelRange, RawTask, Task, TaskFilter } from '../types'
 import { fetchJson } from './fetchJson'
 
 const TASKTYPES = {
@@ -48,10 +48,23 @@ const getTaskList = async (): Promise<Task[] | null> => {
 const getTaskYear = (task: Task): number =>
   parseInt('20' + task.source.slice(0, 2))
 
+/**
+ * 難易度の範囲に含まれるか。
+ * 上限・下限の少なくとも一方を指定したときは難易度未設定(0)の問題を除く。
+ */
+const isInLevelRange = (task: Task, range?: LevelRange): boolean => {
+  const min = parseInt(range?.min ?? '')
+  const max = parseInt(range?.max ?? '')
+  if (!min && !max) return true
+  if (!task.level) return false
+  return (!min || task.level >= min) && (!max || task.level <= max)
+}
+
 const applyFilter = (tasks: Task[], filter: TaskFilter): Task[] => {
-  const { taskType, contestType, year, hideFilter } = filter
+  const { taskType, contestType, year, level, hideFilter } = filter
 
   return tasks
+    .filter((task) => isInLevelRange(task, level))
     .filter(
       (task) => !taskType || taskType.batch || task.type !== TASKTYPES.BATCH,
     )
