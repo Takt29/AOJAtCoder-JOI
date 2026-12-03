@@ -21,6 +21,7 @@ const params: Params = {
     open: true,
   },
   year: { begin: '2010', end: '2020' },
+  level: { min: '3', max: '' },
 }
 
 describe('parseParams', () => {
@@ -71,6 +72,25 @@ describe('parseParams', () => {
     })
   })
 
+  test('難易度の範囲を解釈する', () => {
+    expect(parseParams('?minLevel=3&maxLevel=10')?.level).toEqual({
+      min: '3',
+      max: '10',
+    })
+    expect(parseParams('?maxLevel=12')?.level).toEqual({ min: '', max: '12' })
+  })
+
+  test('難易度が 1〜12 の整数でなければ指定なし', () => {
+    expect(parseParams('?minLevel=0&maxLevel=13')?.level).toEqual({
+      min: '',
+      max: '',
+    })
+    expect(parseParams('?minLevel=abc&maxLevel=3.5')?.level).toEqual({
+      min: '',
+      max: '',
+    })
+  })
+
   test('hideNotExistTask を復元できる', () => {
     expect(parseParams('?hideNotExistTask=true')?.hideFilter).toEqual({
       ...DEFAULT_PARAMS.hideFilter,
@@ -91,6 +111,12 @@ describe('createParams', () => {
     expect(createParams(DEFAULT_PARAMS)).toBe(
       'batch=true&begin=2007&communication=true&end=latest&final=true&hideACTask=false&hideLevel=false&hideNotExistTask=false&joig=true&joigSpring=true&open=false&outputOnly=false&prelim1=true&prelim2=true&springCamp=true',
     )
+  })
+
+  test('難易度は指定したものだけクエリに含める', () => {
+    const query = createParams(params)
+    expect(query).toContain('minLevel=3')
+    expect(query).not.toContain('maxLevel')
   })
 
   test('記号を含む ID をエンコードし、parseParams で元に戻せる', () => {

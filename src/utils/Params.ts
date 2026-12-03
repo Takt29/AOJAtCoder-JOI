@@ -2,6 +2,7 @@ import type {
   Account,
   ContestTypeFilter,
   HideFilter,
+  LevelRange,
   TaskTypeFilter,
   YearRange,
 } from '../types'
@@ -13,6 +14,7 @@ export interface Params {
   hideFilter: HideFilter
   contestType: ContestTypeFilter
   year: YearRange
+  level: LevelRange
 }
 
 const DEFAULT_PARAMS: Params = {
@@ -47,7 +49,14 @@ const DEFAULT_PARAMS: Params = {
     begin: '2007',
     end: 'latest',
   },
+  level: {
+    min: '',
+    max: '',
+  },
 }
+
+/** 指定可能な難易度 */
+const LEVELS = Array.from({ length: 12 }, (_, i) => String(i + 1))
 
 /** クエリ文字列のうち文字列として読むキー */
 type StringKey =
@@ -57,6 +66,8 @@ type StringKey =
   | 'rival_aoj_id'
   | 'begin'
   | 'end'
+  | 'minLevel'
+  | 'maxLevel'
 
 /** クエリ文字列のうち真偽値として読むキー */
 type BooleanKey =
@@ -85,6 +96,12 @@ const parseParams = (search = ''): Params | null => {
     if (value === 'true') return true
     if (value === 'false') return false
     return fallback
+  }
+
+  /** 1〜12 以外は指定なし */
+  const level = (key: StringKey): string => {
+    const value = query.get(key) ?? ''
+    return LEVELS.includes(value) ? value : ''
   }
 
   const d = DEFAULT_PARAMS
@@ -121,6 +138,10 @@ const parseParams = (search = ''): Params | null => {
       begin: str('begin', d.year.begin),
       end: str('end', d.year.end),
     },
+    level: {
+      min: level('minLevel'),
+      max: level('maxLevel'),
+    },
   }
 }
 
@@ -132,6 +153,7 @@ const createParams = ({
   hideFilter,
   contestType,
   year,
+  level,
 }: Partial<Params> = {}): string => {
   const params: Record<string, string> = {}
 
@@ -143,6 +165,12 @@ const createParams = ({
   if (rivalAccount) {
     if (rivalAccount.atcoder) params.rival_atcoder_id = rivalAccount.atcoder
     if (rivalAccount.aoj) params.rival_aoj_id = rivalAccount.aoj
+  }
+
+  // 指定なしのときはクエリに含めない(既存の URL を変えないため)
+  if (level) {
+    if (level.min) params.minLevel = level.min
+    if (level.max) params.maxLevel = level.max
   }
 
   const query = new URLSearchParams()
@@ -160,4 +188,4 @@ const createParams = ({
   return query.toString()
 }
 
-export { DEFAULT_PARAMS, parseParams, createParams }
+export { DEFAULT_PARAMS, LEVELS, parseParams, createParams }
