@@ -2,6 +2,12 @@ import type { Account, AojSolution, Submission, Task } from '../types'
 import { fetchAllAtCoderSubmissionsUsingCache } from './AtCoderSubmissions'
 import { fetchJson } from './fetchJson'
 
+/**
+ * AOJ の Main API。
+ * 2026/09/07 に https://judgeapi.u-aizu.ac.jp/ から移転した (http://developers.u-aizu.ac.jp/index)
+ */
+const AOJ_API_URL = 'https://onlinejudge.u-aizu.ac.jp/api'
+
 interface SubmissionsResult {
   success: boolean
   list: Submission[]
@@ -82,7 +88,7 @@ const getAOJSubmissions = async (
   if (!id) return { success: true, list: [] }
 
   const solutions = await fetchJson<AojSolution[]>(
-    `https://judgeapi.u-aizu.ac.jp/solutions/users/${encodeURIComponent(id)}`,
+    `${AOJ_API_URL}/solutions/users/${encodeURIComponent(id)}`,
     {
       timeout: 3000,
       params: {

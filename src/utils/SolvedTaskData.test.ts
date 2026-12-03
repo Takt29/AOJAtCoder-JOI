@@ -100,7 +100,7 @@ describe('getSubmissions', () => {
     const { success, res } = await getSubmissions(tasks, { aoj: 'alice' })
 
     expect(requestedUrls(fetchMock).map(String)).toEqual([
-      'https://judgeapi.u-aizu.ac.jp/solutions/users/alice?size=9999',
+      'https://onlinejudge.u-aizu.ac.jp/api/solutions/users/alice?size=9999',
     ])
     expect(success).toEqual({ aoj: true, atcoder: true })
     expect(res).toEqual([
