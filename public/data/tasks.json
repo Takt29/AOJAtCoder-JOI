@@ -882,7 +882,7 @@
     "tasktype": "Batch"
   },
   {
-    "level": "5",
+    "level": "4",
     "name": "旅人",
     "source": "10本選1",
     "problem_id": "103101",
@@ -3069,7 +3069,7 @@
     "tasktype": "Batch"
   },
   {
-    "level": "12",
+    "level": "11",
     "name": "Asceticism",
     "source": "18春合宿2-1",
     "problem_id": "184201",
@@ -3329,7 +3329,7 @@
     "tasktype": "Communication"
   },
   {
-    "level": "11",
+    "level": "10",
     "name": "Naan",
     "source": "19春合宿1-3",
     "problem_id": "194103",
@@ -4313,7 +4313,7 @@
     "tasktype": "Batch"
   },
   {
-    "level": "3",
+    "level": "2",
     "name": "運動会",
     "source": "22一次予選3-3",
     "problem_id": "221303",
@@ -4333,7 +4333,7 @@
     "tasktype": "Batch"
   },
   {
-    "level": "3",
+    "level": "2",
     "name": "図書館 2",
     "source": "22二次予選1",
     "problem_id": "222101",
@@ -4893,7 +4893,7 @@
     "tasktype": "Batch"
   },
   {
-    "level": "8",
+    "level": "7",
     "name": "運河",
     "source": "23JOIG5",
     "problem_id": "235105",
@@ -5543,7 +5543,7 @@
     "tasktype": "Communication"
   },
   {
-    "level": "12",
+    "level": "11",
     "name": "Table Tennis",
     "source": "24春トレ4-3",
     "problem_id": "244403",
@@ -6413,7 +6413,7 @@
     "tasktype": "Batch"
   },
   {
-    "level": "12",
+    "level": "11",
     "name": "Scarecrows 2",
     "source": "26春トレ3-2",
     "problem_id": "264302",
